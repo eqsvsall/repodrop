@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bongkar zip</title>
+  <meta name="description" content="upload zip, isinya dibuka di browser dan masuk repo github sebagai satu commit">
+  <meta name="theme-color" content="#f6f1e7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='%23ffe27a' stroke='%231b1b1b' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/metal-mania.ttf" as="font" type="font/ttf" crossorigin>
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#alat">lompat ke alat</a>
+
+  <header class="top">
+    <a class="logo" href="#atas">bongkar</a>
+    <nav aria-label="utama">
+      <a href="#cara" data-scroll>cara kerja</a>
+      <a href="#alat" data-scroll>coba</a>
+    </nav>
+  </header>
+
+  <main id="atas">
+    <section class="hero" data-parallax>
+      <span class="shape s1" data-speed="-35" aria-hidden="true"></span>
+      <span class="shape s2" data-speed="28" aria-hidden="true"></span>
+      <span class="shape s3" data-speed="-18" aria-hidden="true"></span>
+      <span class="shape s4" data-speed="40" aria-hidden="true"></span>
+      <div class="hero-text" data-speed="-6">
+        <h1 class="split">bongkar zip, commit <span class="marker">sekali</span>.</h1>
+        <p class="lead">zip dibuka di browser, isinya masuk repo github sebagai satu commit.</p>
+        <sakuga-button id="start" data-scroll-to="#alat">mulai</sakuga-button>
+      </div>
+    </section>
+
+    <section class="how" id="cara" data-parallax>
+      <span class="shape s5" data-speed="-30" aria-hidden="true"></span>
+      <h2 class="split">tiga langkah, selesai.</h2>
+      <ol class="cards">
+        <li class="card c-lilac">
+          <span class="num">1</span>
+          <h3>pilih zip</h3>
+          <p>zip dibuka langsung di browser. tidak ada yang diunggah ke server kami.</p>
+        </li>
+        <li class="card c-mint">
+          <span class="num">2</span>
+          <h3>atur tujuan</h3>
+          <p>isi repo, branch, dan folder. folder pembungkus dibuang otomatis.</p>
+        </li>
+        <li class="card c-peach">
+          <span class="num">3</span>
+          <h3>commit</h3>
+          <p>semua file masuk lewat satu commit atas namamu sendiri.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="tool" id="alat">
+      <h2 class="split">coba sekarang</h2>
+
+      <div class="panel" id="panel">
+        <div class="col">
+          <label class="drop" id="drop" for="zip">
+            <input class="vh" type="file" id="zip" accept=".zip,application/zip,application/x-zip-compressed">
+            <span class="big" id="dropTitle">taruh zip di sini</span>
+            <span class="pick">atau pilih file</span>
+          </label>
+          <div class="summary" id="summary" hidden aria-live="polite"></div>
+        </div>
+
+        <div class="col fields">
+          <div class="field">
+            <label for="token">token github</label>
+            <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+            <sakuga-checkbox id="remember">ingat di browser ini</sakuga-checkbox>
+            <p class="hint">buat token fine-grained dengan izin contents read dan write. tambah workflows kalau zip berisi .github/workflows. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">buat token</a></p>
+          </div>
+
+          <div class="field">
+            <label for="repo">repo</label>
+            <input id="repo" type="text" autocomplete="off" spellcheck="false" placeholder="eqsvsall/nama-repo">
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label for="branch">branch</label>
+              <input id="branch" type="text" autocomplete="off" spellcheck="false" placeholder="otomatis">
+            </div>
+            <div class="field">
+              <label for="folder">folder tujuan</label>
+              <input id="folder" type="text" autocomplete="off" spellcheck="false" placeholder="kosong = akar">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="msg">pesan commit</label>
+            <input id="msg" type="text" autocomplete="off" value="upload dari zip">
+          </div>
+
+          <div class="opts">
+            <sakuga-checkbox id="strip" checked>buang folder paling luar</sakuga-checkbox>
+            <sakuga-checkbox id="replace">ganti isi lama</sakuga-checkbox>
+            <sakuga-checkbox id="create" checked>buat repo private kalau belum ada</sakuga-checkbox>
+          </div>
+
+          <div class="go">
+            <sakuga-button id="commit">commit sekarang</sakuga-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prog"><sakuga-progress id="prog" label="mengirim file"></sakuga-progress></div>
+      <p class="status" id="status" role="status"></p>
+      <a class="result" id="result" href="#" target="_blank" rel="noopener noreferrer" hidden>buka commit di github</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>token hanya dipakai di browser ini dan dikirim langsung ke api.github.com.</p>
+    <p>tombol, checkbox, dan progress dari sakuga-vfx (mit).</p>
+  </footer>
+
+  <sakuga-toast id="toast" duration="3.2"></sakuga-toast>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/sakuga/button.js"></script>
+  <script src="vendor/sakuga/checkbox.js"></script>
+  <script src="vendor/sakuga/progress.js"></script>
+  <script src="vendor/sakuga/toast.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="js/gh.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/motion.js"></script>
+</body>
+</html>
