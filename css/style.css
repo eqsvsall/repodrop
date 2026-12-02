@@ -1,4 +1,4 @@
-/* bongkar · soft brutalism · metal mania */
+/* RepoDrop · soft brutalism · metal mania */
 @font-face {
   font-family: "Metal Mania";
   src: url("../fonts/metal-mania.ttf") format("truetype");
@@ -177,6 +177,9 @@ sakuga-checkbox::part(label) { font-family: var(--f); font-style: normal; font-w
 sakuga-progress, sakuga-toast { font-family: var(--f); font-weight: 400; font-size: 18px; }
 sakuga-checkbox { font-family: var(--f); font-weight: 400; }
 sakuga-toast { position: fixed; left: 16px; bottom: 16px; z-index: 40; }
+
+aura-dropzone.repodrop-zone { display: block; width: 100%; min-width: 0; min-height: 250px; }
+aura-input { display: block; width: 100%; min-width: 0; }
 
 .prog { display: grid; justify-items: center; margin-top: 20px; }
 .status { min-height: 1.5em; text-align: center; font-size: 20px; padding: 0 8px; }

@@ -3,7 +3,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const el = {
-    drop: $("drop"), zip: $("zip"), title: $("dropTitle"), summary: $("summary"),
+    drop: $("drop"), summary: $("summary"),
     token: $("token"), remember: $("remember"), repo: $("repo"), branch: $("branch"),
     folder: $("folder"), msg: $("msg"), strip: $("strip"), replace: $("replace"), create: $("create"),
     commit: $("commit"), prog: $("prog"), status: $("status"), result: $("result"), toast: $("toast"),
@@ -24,12 +24,18 @@
   let busy = false;
 
   /* ---------- nilai tersimpan ---------- */
-  const savedToken = store.get("bongkar.token");
+  const savedToken = store.get("repodrop.token");
   if (savedToken) {
     el.token.value = savedToken;
     if (el.remember) el.remember.checked = true;
   }
-  ["repo", "branch", "folder"].forEach((k) => { const v = store.get("bongkar." + k); if (v) el[k].value = v; });
+  // Aura input upgrades asynchronously because its components are ES modules.
+  customElements.whenDefined("aura-input").then(() => {
+    ["repo", "branch", "folder"].forEach((k) => {
+      const v = store.get("repodrop." + k);
+      if (v) el[k].value = v;
+    });
+  });
 
   /* ---------- status ---------- */
   function say(text, kind) {
@@ -42,18 +48,19 @@
     say("");
     el.result.hidden = true;
     if (!file) return;
-    if (!/\.zip$/i.test(file.name) && file.type.indexOf("zip") < 0) return say("file itu bukan zip", "err");
+    if (!/\.zip$/i.test(file.name) && file.type.indexOf("zip") < 0) {
+      if (el.drop && el.drop.reset) el.drop.reset();
+      return say("file itu bukan zip", "err");
+    }
     try {
-      el.title.textContent = "membuka zip...";
       zip = await window.JSZip.loadAsync(file);
       zipName = file.name;
-      el.title.textContent = file.name;
       el.drop.classList.add("has");
       refreshPlan();
     } catch (e) {
       zip = null;
       el.drop.classList.remove("has");
-      el.title.textContent = "taruh zip di sini";
+      if (el.drop && el.drop.reset) el.drop.reset();
       el.summary.hidden = true;
       say("zip tidak bisa dibuka, mungkin rusak atau berpassword", "err");
     }
@@ -87,10 +94,10 @@
     el.summary.hidden = false;
   }
 
-  el.zip.addEventListener("change", () => loadZip(el.zip.files[0]));
-  ["dragenter", "dragover"].forEach((t) => el.drop.addEventListener(t, (e) => { e.preventDefault(); el.drop.classList.add("over"); }));
-  ["dragleave", "drop"].forEach((t) => el.drop.addEventListener(t, (e) => { e.preventDefault(); el.drop.classList.remove("over"); }));
-  el.drop.addEventListener("drop", (e) => loadZip(e.dataTransfer.files && e.dataTransfer.files[0]));
+  el.drop.addEventListener("aura-files", (e) => {
+    const files = e.detail;
+    loadZip(files && files[0]);
+  });
   el.folder.addEventListener("input", refreshPlan);
   if (el.strip) el.strip.addEventListener("change", refreshPlan);
 
@@ -113,10 +120,10 @@
     if (plan.files.some((f) => f.size > GH.MAX_FILE)) return say("ada file lebih dari 100 mb, github menolaknya", "err");
 
     // simpan pilihan
-    if (checked(el.remember)) store.set("bongkar.token", token); else store.del("bongkar.token");
-    store.set("bongkar.repo", el.repo.value.trim());
-    store.set("bongkar.branch", el.branch.value.trim());
-    store.set("bongkar.folder", el.folder.value.trim());
+    if (checked(el.remember)) store.set("repodrop.token", token); else store.del("repodrop.token");
+    store.set("repodrop.repo", el.repo.value.trim());
+    store.set("repodrop.branch", el.branch.value.trim());
+    store.set("repodrop.folder", el.folder.value.trim());
 
     lock(true);
     if (el.prog.reset) el.prog.reset();
@@ -166,5 +173,5 @@
   }
 
   el.commit.addEventListener("click", run);
-  window.__bongkar = { run, loadZip, currentPlan }; // untuk pengujian
+  window.__repodrop = { run, loadZip, currentPlan }; // untuk pengujian
 })();

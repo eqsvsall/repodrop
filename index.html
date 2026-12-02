@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>bongkar zip</title>
-  <meta name="description" content="upload zip, isinya dibuka di browser dan masuk repo github sebagai satu commit">
+  <title>RepoDrop — ZIP to GitHub</title>
+  <meta name="description" content="RepoDrop — upload ZIP langsung ke repository GitHub sebagai satu commit">
   <meta name="theme-color" content="#f6f1e7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='%23ffe27a' stroke='%231b1b1b' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/metal-mania.ttf" as="font" type="font/ttf" crossorigin>
@@ -15,7 +15,7 @@
   <a class="skip" href="#alat">lompat ke alat</a>
 
   <header class="top">
-    <a class="logo" href="#atas">bongkar</a>
+    <a class="logo" href="#atas">RepoDrop</a>
     <nav aria-label="utama">
       <a href="#cara" data-scroll>cara kerja</a>
       <a href="#alat" data-scroll>coba</a>
@@ -29,8 +29,8 @@
       <span class="shape s3" data-speed="-18" aria-hidden="true"></span>
       <span class="shape s4" data-speed="40" aria-hidden="true"></span>
       <div class="hero-text" data-speed="-6">
-        <h1 class="split">bongkar zip, commit <span class="marker">sekali</span>.</h1>
-        <p class="lead">zip dibuka di browser, isinya masuk repo github sebagai satu commit.</p>
+        <h1 class="split">RepoDrop: ZIP masuk GitHub <span class="marker">sekali</span>.</h1>
+        <p class="lead">Pilih ZIP, atur repository, lalu kirim seluruh isinya ke GitHub dalam satu commit.</p>
         <sakuga-button id="start" data-scroll-to="#alat">mulai</sakuga-button>
       </div>
     </section>
@@ -62,11 +62,7 @@
 
       <div class="panel" id="panel">
         <div class="col">
-          <label class="drop" id="drop" for="zip">
-            <input class="vh" type="file" id="zip" accept=".zip,application/zip,application/x-zip-compressed">
-            <span class="big" id="dropTitle">taruh zip di sini</span>
-            <span class="pick">atau pilih file</span>
-          </label>
+          <aura-dropzone class="repodrop-zone" id="drop" label="Taruh ZIP di sini" accept=".zip,application/zip,application/x-zip-compressed"></aura-dropzone>
           <div class="summary" id="summary" hidden aria-live="polite"></div>
         </div>
 
@@ -80,23 +76,23 @@
 
           <div class="field">
             <label for="repo">repo</label>
-            <input id="repo" type="text" autocomplete="off" spellcheck="false" placeholder="eqsvsall/nama-repo">
+            <aura-input id="repo" label="Repository" placeholder="eqsvsall/nama-repo"></aura-input>
           </div>
 
           <div class="two">
             <div class="field">
               <label for="branch">branch</label>
-              <input id="branch" type="text" autocomplete="off" spellcheck="false" placeholder="otomatis">
+              <aura-input id="branch" label="Branch" placeholder="otomatis"></aura-input>
             </div>
             <div class="field">
               <label for="folder">folder tujuan</label>
-              <input id="folder" type="text" autocomplete="off" spellcheck="false" placeholder="kosong = akar">
+              <aura-input id="folder" label="Folder tujuan" placeholder="kosong = akar"></aura-input>
             </div>
           </div>
 
           <div class="field">
             <label for="msg">pesan commit</label>
-            <input id="msg" type="text" autocomplete="off" value="upload dari zip">
+            <aura-input id="msg" label="Pesan commit" value="upload dari zip"></aura-input>
           </div>
 
           <div class="opts">
@@ -119,21 +115,29 @@
 
   <footer class="foot">
     <p>token hanya dipakai di browser ini dan dikirim langsung ke api.github.com.</p>
-    <p>tombol, checkbox, dan progress dari sakuga-vfx (mit).</p>
+    <p>Button dan progress: Sakuga VFX. Dropzone, input, dan audio: Aura Clash UI.</p>
   </footer>
 
   <sakuga-toast id="toast" duration="3.2"></sakuga-toast>
 
   <script src="vendor/jszip.min.js"></script>
-  <script src="vendor/sakuga/button.js"></script>
-  <script src="vendor/sakuga/checkbox.js"></script>
-  <script src="vendor/sakuga/progress.js"></script>
-  <script src="vendor/sakuga/toast.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/finktheartist/sakuga-vfx@main/button/button.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/finktheartist/sakuga-vfx@main/checkbox/checkbox.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/finktheartist/sakuga-vfx@main/progress/progress.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/finktheartist/sakuga-vfx@main/toast/toast.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   <script src="js/gh.js"></script>
   <script src="js/app.js"></script>
   <script src="js/motion.js"></script>
+  <script type="module">
+    import "https://cdn.jsdelivr.net/gh/finktheartist/aura-clash-ui@main/dropzone/dropzone.js";
+    import "https://cdn.jsdelivr.net/gh/finktheartist/aura-clash-ui@main/input/input.js";
+    await Promise.all([customElements.whenDefined("aura-dropzone"), customElements.whenDefined("aura-input")]);
+    if (window.AuraClash) {
+      window.AuraClash.sounds("https://cdn.jsdelivr.net/gh/finktheartist/aura-clash-ui@main/sounds/");
+    }
+  </script>
 </body>
 </html>
